@@ -31,15 +31,18 @@
   $$('.rv').forEach((el) => io.observe(el));
 
   // ---------- Palabras rotativas ----------
+  // las palabras se leen en cada cambio: el atributo data-words cambia al traducir la página
+  const T = (es, en) => (window.I18N ? I18N.t(es, en) : es);
   $$('.rotator').forEach((el) => {
-    const words = el.dataset.words.split('|');
+    const words = () => el.dataset.words.split('|');
     let i = 0;
-    el.textContent = words[0];
-    if (words.length < 2 || reduce) return;
+    el.textContent = words()[0];
+    document.addEventListener('langchange', () => { el.textContent = words()[i % words().length]; });
+    if (words().length < 2 || reduce) return;
     setInterval(() => {
       el.classList.add('out');
       setTimeout(() => {
-        i = (i + 1) % words.length; el.textContent = words[i];
+        const w = words(); i = (i + 1) % w.length; el.textContent = w[i];
         el.classList.add('pre'); el.classList.remove('out');
         void el.offsetWidth;
         el.classList.remove('pre');
@@ -66,11 +69,11 @@
     addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick); pick();
   });
 
-  // ---------- Slidebox vertical a la izquierda: aparece tras la portada, un punto por animación (grandes al inicio de cada sección), año de la sección y arrastre que salta de animación en animación ----------
+  // ---------- Slidebox vertical a la izquierda: aparece tras la portada, un punto por animación (grandes al inicio de cada sección), año de la sección y arrastre continuo ----------
   (() => {
     const first = $('#perfil'); if (!first) return;
     const rail = document.createElement('div'), fill = document.createElement('i'), handle = document.createElement('b'), year = document.createElement('span');
-    rail.className = 'rail'; rail.setAttribute('role', 'slider'); rail.setAttribute('aria-label', 'Avance de la página: salta entre animaciones'); rail.setAttribute('aria-orientation', 'vertical');
+    rail.className = 'rail'; rail.setAttribute('role', 'slider'); rail.setAttribute('aria-label', 'Avance de la página'); rail.setAttribute('aria-orientation', 'vertical');
     rail.setAttribute('aria-valuemin', '0'); rail.setAttribute('aria-valuemax', '100'); rail.tabIndex = 0;
     fill.className = 'rail-fill'; handle.className = 'rail-handle'; year.className = 'rail-year';
     const mid = () => innerHeight * (innerWidth <= 900 ? .66 : .5);
@@ -98,34 +101,10 @@
         tg.f = Math.min(1, Math.max(0, (tg.y - start) / span));
         tg.dot.style.top = (tg.f * 100).toFixed(2) + '%';
       });
-      calcAllowed();
       bounds = spans.map((s) => { const r = s.el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, txt: s.txt }; });
     };
     let drag = false, dragF = null, lastYear = null, lastNear = -1;
-    // ---------- la página solo puede quedarse en las posiciones del slidebox ----------
-    // al dejar de desplazarte se ajusta a la más cercana; si te moviste un poco hacia un lado, avanza a la siguiente en esa dirección (si no, cada rueda del ratón regresaría al mismo punto)
-    let allowed = [0];
-    const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
-    const calcAllowed = () => { const mx = maxScroll(); allowed = [...new Set([0, mx, ...targets.filter((tg) => tg.on).map((tg) => Math.round(tg.y))].map((v) => Math.round(Math.max(0, Math.min(mx, v)))))].sort((p, q) => p - q); };
-    const nearestIdx = (y) => { let bi = 0, bd = 1e9; allowed.forEach((v, i) => { const d = Math.abs(v - y); if (d < bd) { bd = d; bi = i; } }); return bi; };
-    let snapping = false, startY = null, lastY = scrollY, idleT = 0, relT = 0;
-    const THR = 30;
-    const settle = () => {
-      if (drag || snapping) return;
-      const y = scrollY, i0 = nearestIdx(startY === null ? y : startY), ny = nearestIdx(y), d = y - (startY === null ? y : startY);
-      let i = ny;
-      if (d > THR && ny <= i0) i = Math.min(allowed.length - 1, i0 + 1); else if (d < -THR && ny >= i0) i = Math.max(0, i0 - 1);
-      startY = null; const target = allowed[i];
-      if (Math.abs(y - target) > 2) {
-        snapping = true; scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
-        clearTimeout(relT); relT = setTimeout(() => { snapping = false; lastY = scrollY; idleT = setTimeout(settle, 60); }, reduce ? 60 : 900);
-      } else lastY = y;
-    };
-    addEventListener('scroll', () => {
-      if (snapping) return;
-      if (startY === null) startY = lastY;
-      lastY = scrollY; clearTimeout(idleT); idleT = setTimeout(settle, 140);
-    }, { passive: true });
+    // desplazamiento libre y continuo: la página ya no se ajusta sola a los puntos del slidebox
 
     const near = (f) => { let bi = 0, bd = 1e9; targets.forEach((tg, i) => { if (!tg.on) return; const d = Math.abs(tg.f - f); if (d < bd) { bd = d; bi = i; } }); return bi; };
     const update = () => {
@@ -137,7 +116,8 @@
       if (txt !== lastYear) { lastYear = txt; year.textContent = txt; year.classList.toggle('show', !!txt); }
     };
     const jump = (tg) => { scrollTo({ top: tg.y, behavior: 'instant' }); };
-    const pick = (clientY) => { const r = rail.getBoundingClientRect(), f = Math.min(1, Math.max(0, (clientY - r.top) / r.height)), tg = targets[near(f)]; dragF = tg.f; jump(tg); update(); };
+    // arrastre continuo: la página sigue al dedo o al ratón sin saltar entre animaciones
+    const pick = (clientY) => { const r = rail.getBoundingClientRect(), f = Math.min(1, Math.max(0, (clientY - r.top) / r.height)); dragF = f; scrollTo({ top: start + f * span, behavior: 'instant' }); update(); };
     rail.addEventListener('pointerdown', (e) => { drag = true; rail.setPointerCapture(e.pointerId); rail.classList.add('drag'); pick(e.clientY); });
     rail.addEventListener('pointermove', (e) => { if (drag) pick(e.clientY); });
     const end = () => { drag = false; dragF = null; rail.classList.remove('drag'); update(); };
@@ -167,9 +147,9 @@
     const fields = KEYS.map((k) => ({ k, el: form.elements[k], err: $('#err-' + k) }));
     const EMAIL = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
     const rules = {
-      nombre: (v) => (!v ? 'Escribe tu nombre.' : v.length < 2 ? 'El nombre es demasiado corto.' : ''),
-      email: (v) => (!v ? 'Escribe tu correo.' : !EMAIL.test(v) ? 'Ese correo no parece válido.' : ''),
-      mensaje: (v) => (!v ? 'Cuéntame un poco de lo que necesitas.' : ''),
+      nombre: (v) => (!v ? T('Escribe tu nombre.', 'Enter your name.') : v.length < 2 ? T('El nombre es demasiado corto.', 'That name is too short.') : ''),
+      email: (v) => (!v ? T('Escribe tu correo.', 'Enter your email.') : !EMAIL.test(v) ? T('Ese correo no parece válido.', 'That email does not look valid.') : ''),
+      mensaje: (v) => (!v ? T('Cuéntame un poco de lo que necesitas.', 'Tell me a bit about what you need.') : ''),
     };
     const show = (f, msg) => { f.err.textContent = msg; f.el.classList.toggle('invalid', !!msg); f.el.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
     const check = (f) => { const m = rules[f.k](f.el.value.trim()); show(f, m); return !m; };
@@ -177,28 +157,29 @@
       f.el.addEventListener('blur', () => { if (f.el.value.trim() || f.el.classList.contains('invalid')) check(f); });
       f.el.addEventListener('input', () => { if (f.el.classList.contains('invalid')) check(f); });
     });
+    document.addEventListener('langchange', () => { fields.forEach((f) => { if (f.el.classList.contains('invalid')) check(f); }); if (!sending) label.textContent = T('Enviar mensaje', 'Send message'); status.textContent = ''; });
     let sending = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
       status.textContent = '';
       const ok = fields.map(check);
-      if (ok.includes(false)) { status.textContent = 'Revisa los campos marcados.'; fields[ok.indexOf(false)].el.focus(); return; }
+      if (ok.includes(false)) { status.textContent = T('Revisa los campos marcados.', 'Please check the highlighted fields.'); fields[ok.indexOf(false)].el.focus(); return; }
       const v = Object.fromEntries(fields.map((f) => [f.k, f.el.value.trim()]));
       // mismo formato que el formulario de n8n: multipart con un campo por pregunta
       const data = new FormData();
       KEYS.forEach((k, i) => { data.append('field-' + i, v[k]); data.append(k, v[k]); });
-      sending = true; btn.disabled = true; label.textContent = 'Enviando…';
+      sending = true; btn.disabled = true; label.textContent = T('Enviando…', 'Sending…');
       const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
       try {
         // no-cors: el navegador envía los datos aunque el servidor de n8n no permita leer la respuesta desde otro dominio
         await fetch(N8N_FORM, { method: 'POST', body: data, mode: 'no-cors', signal: ctl.signal });
         form.reset(); fields.forEach((f) => show(f, ''));
-        status.textContent = 'Mensaje enviado. ¡Gracias, te responderé pronto!';
+        status.textContent = T('Mensaje enviado. ¡Gracias, te responderé pronto!', 'Message sent. Thank you, I will get back to you soon!');
       } catch (err) {
-        status.textContent = 'No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme a ' + TO;
+        status.textContent = T('No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme a ', 'The message could not be sent. Please try again or email me at ') + TO;
       } finally {
-        clearTimeout(timer); sending = false; btn.disabled = false; label.textContent = 'Enviar mensaje';
+        clearTimeout(timer); sending = false; btn.disabled = false; label.textContent = T('Enviar mensaje', 'Send message');
       }
     });
   })();

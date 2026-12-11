@@ -4,6 +4,7 @@
 
   var WEBHOOK = 'https://servidor-n8n-n8n.e8xd0p.easypanel.host/webhook/093ba19a-2bc0-4872-a646-3a47c530f0f3/chat';
   var STORE = 'chat-session-id';
+  function T(es, en) { return window.I18N ? I18N.t(es, en) : es; }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function sid() {
@@ -104,7 +105,7 @@
       root.classList.add('is-tall');
       timer = setTimeout(function () { input.focus({ preventScroll: true }); }, reduce ? 0 : 420);
     }, reduce ? 0 : 380);
-    if (!greeted) { greeted = true; add('¡Hola! Soy el asistente del portafolio. ¿En qué puedo ayudarte?', 'bot'); }
+    if (!greeted) { greeted = true; add(T('¡Hola! Soy el asistente del portafolio. ¿En qué puedo ayudarte?', 'Hi! I am the portfolio assistant. How can I help you?'), 'bot'); }
   }
 
   function close() {
@@ -160,11 +161,11 @@
         var data = txt;
         try { data = JSON.parse(txt); } catch (err) {}
         typing.remove();
-        add(reply(data) || 'No recibí respuesta. Intenta de nuevo.', 'bot');
+        add(reply(data) || T('No recibí respuesta. Intenta de nuevo.', 'I did not get a response. Please try again.'), 'bot');
       })
       .catch(function () {
         typing.remove();
-        add('No pude conectar con el asistente. Intenta de nuevo en un momento.', 'bot err');
+        add(T('No pude conectar con el asistente. Intenta de nuevo en un momento.', 'I could not reach the assistant. Please try again in a moment.'), 'bot err');
       })
       .then(function () {
         clearTimeout(t);

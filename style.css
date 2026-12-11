@@ -357,3 +357,41 @@ ol, ul { list-style: none; }
   .step { min-height: calc(100vh - 66px - var(--stage-h) - 24px); padding-top: 12px; padding-bottom: 28px; }
   .step .pt-body p { font-size: 15px; }
 }
+
+/* ===== Interruptor de idioma (Español / Inglés) en la barra superior ===== */
+.nav-end { display: flex; align-items: center; gap: 12px; flex: none; }
+.lang { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; height: 36px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--bg-alt); cursor: pointer; font: 500 13px/1 var(--sans); transition: border-color .25s; -webkit-tap-highlight-color: transparent; }
+.lang:hover { border-color: var(--blue); }
+.lang:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.lang-knob { position: absolute; top: 3px; left: 3px; width: calc(50% - 3px); height: calc(100% - 6px); border-radius: 99px; background: var(--blue); box-shadow: 0 2px 8px rgba(15, 42, 94, .3); transition: transform .35s var(--ease); }
+.lang.en .lang-knob { transform: translateX(100%); }
+.lang-opt { position: relative; z-index: 1; padding: 0 12px; text-align: center; color: var(--muted); white-space: nowrap; transition: color .3s; }
+.lang:not(.en) .lang-opt[data-l='es'], .lang.en .lang-opt[data-l='en'] { color: #fff; }
+
+/* ===== Móvil: espacios ajustados ===== */
+@media (max-width: 900px) {
+  /* el contenido deja libre la franja del slidebox lateral */
+  .section, .contact { padding-left: 30px; padding-right: 18px; }
+  .rail-year { display: none; }
+  /* el pie no queda debajo del botón del chat */
+  .footer { padding: 22px 18px 92px 30px; flex-direction: column; gap: 6px; }
+}
+@media (max-width: 620px) {
+  .nav { padding-left: 16px; padding-right: 16px; }
+  .nav-end { gap: 8px; }
+  .lang { height: 34px; font-size: 12.5px; }
+  .lang-opt { padding: 0 10px; }
+  .pill { padding: 8px 14px; font-size: 13px; }
+  .hero { padding-left: 22px; padding-right: 22px; }
+  .hero-cta .btn { padding: 13px 22px; }
+  .org-head { margin-bottom: 22px; padding-bottom: 16px; gap: 12px; }
+  .chat { --fab: 50px; }
+  .chat-fab, .chat-box { right: 14px; bottom: 14px; }
+}
+@media (max-width: 380px) {
+  .hero-title { font-size: 40px; }
+  .brand { font-size: 21px; }
+  .lang { height: 32px; font-size: 12px; }
+  .lang-opt { padding: 0 8px; }
+  .pill { padding: 7px 11px; font-size: 12.5px; }
+}
