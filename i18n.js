@@ -53,7 +53,7 @@
     'Maestría en Ciencias en Inteligencia Artificial': 'Master of Science in Artificial Intelligence',
     'Énfasis en machine learning, optimización y ciencia de datos aplicada.': 'Focus on machine learning, optimization and applied data science.',
     'Animación: Canales de señal electroencefalográfica con una ventana que se decodifica en palabras.': 'Animation: Electroencephalographic signal channels with a window that is decoded into words.',
-    'Tesis de licenciatura': 'Thesis',
+    'Tesis de posgrado': 'Graduate thesis',
     'Habla imaginada a partir de EEG': 'Imagined speech from EEG',
     'Clasificación de señales electroencefalográficas para decodificar el habla imaginada mediante algoritmos de inteligencia artificial. En la animación, un canal de EEG se convierte en una imagen bidimensional, pasa por filtros convolucionales, los mapas se promedian, se apilan y una red perceptrón los clasifica.': 'Classification of electroencephalographic signals to decode imagined speech using artificial intelligence algorithms. In the animation, an EEG channel becomes a two-dimensional image, goes through convolutional filters, the feature maps are averaged and stacked, and a perceptron network classifies them.',
     'Animación: Partículas que atraviesan un embudo que reduce su representación.': 'Animation: Particles passing through a funnel that reduces their representation.',
