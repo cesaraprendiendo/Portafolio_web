@@ -172,8 +172,9 @@
       sending = true; btn.disabled = true; label.textContent = T('Enviando…', 'Sending…');
       const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
       try {
-        // no-cors: el navegador envía los datos aunque el servidor de n8n no permita leer la respuesta desde otro dominio
-        await fetch(N8N_FORM, { method: 'POST', body: data, mode: 'no-cors', signal: ctl.signal });
+        // n8n responde con Access-Control-Allow-Origin, así que se puede leer la respuesta y detectar errores (404, 500…)
+        const res = await fetch(N8N_FORM, { method: 'POST', body: data, signal: ctl.signal });
+        if (!res.ok) throw new Error('n8n respondió ' + res.status);
         form.reset(); fields.forEach((f) => show(f, ''));
         status.textContent = T('Mensaje enviado. ¡Gracias, te responderé pronto!', 'Message sent. Thank you, I will get back to you soon!');
       } catch (err) {
