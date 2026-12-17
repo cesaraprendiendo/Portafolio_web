@@ -140,7 +140,7 @@
   (() => {
     const form = $('#contact-form'); if (!form) return;
     const btn = $('button', form), label = $('.btn-label', btn), status = $('.status', form);
-    const TO = 'cesaraprendiendo@gmail.com';
+    const TO = 'ai.cesar.ramirez@gmail.com';
     // Formulario de n8n (nodo Form Trigger): sus campos, en orden, son nombre, email y mensaje (field-0, field-1, field-2)
     const N8N_FORM = 'https://servidor-n8n-n8n.e8xd0p.easypanel.host/form/b9bade0c-f336-4865-b4d0-a8654140aa91';
     const KEYS = ['nombre', 'email', 'mensaje'];
